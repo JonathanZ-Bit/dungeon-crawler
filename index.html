@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0d16" />
+  <meta name="description" content="A fast, ad-free dungeon crawler you can play anywhere." />
+  <title>Nightfall — Dungeon Crawler</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <section class="screen start-screen" id="startScreen">
+      <div class="brand-mark" aria-hidden="true"><span>✦</span></div>
+      <p class="eyebrow">A tiny dungeon escape</p>
+      <h1>Nightfall</h1>
+      <p class="intro">A quick, ad-free adventure for the moments between everything else.</p>
+      <button class="primary-button" id="startButton">Start a run <span aria-hidden="true">→</span></button>
+      <button class="secondary-button" id="classesButton">Classes <span id="selectedClassLabel">Fighter</span></button>
+      <div class="quick-tips">
+        <span><b>Move</b> drag the joystick</span>
+        <span><b>Fight</b> tap the action buttons</span>
+        <span><b>Goal</b> defeat the warden</span>
+      </div>
+      <p class="best-run" id="bestRun">Best run: —</p>
+    </section>
+
+    <section class="screen classes-screen" id="classesScreen" hidden>
+      <button class="back-button" id="classesBack">← Back</button>
+      <div class="class-heading"><div><p class="eyebrow">Choose your play style</p><h2>Pick a class.</h2></div><div class="gem-balance"><span>◆</span><strong id="gemCount">0</strong><small>GEMS</small></div></div>
+      <p class="class-intro">Every class can survive the dungeon. The right one changes how you fight.</p>
+      <p class="scroll-hint">SWIPE UP TO SEE ALL CLASSES ↓</p>
+      <div class="class-list">
+        <button class="class-card selected" data-class="fighter">
+          <span class="class-glyph fighter-glyph">⚔</span><span class="class-card-copy"><strong>Fighter</strong><small>Balanced and battle-tested</small><em>Special · Rage</em><span>Become stronger and faster for a short time.</span></span><i>✓</i>
+        </button>
+        <button class="class-card locked" data-class="necromancer" data-price="8">
+          <span class="class-glyph necromancer-glyph">☠</span><span class="class-card-copy"><strong>Necromancer</strong><small>No weapons · command the fallen</small><em>Special · Raise Dead</em><span>Raise enemies you defeated to fight beside you. Uses damage, healing, and speed potions.</span><small class="unlock-note">Unlock for 8 gems</small></span><i class="class-status">🔒</i>
+        </button>
+        <button class="class-card locked" data-class="archer" data-price="3">
+          <span class="class-glyph archer-glyph">➶</span><span class="class-card-copy"><strong>Archer</strong><small>Keep danger at a distance</small><em>Special · Barrage</em><span>Fire a storm of arrows very quickly in every direction.</span><small class="unlock-note">Unlock for 3 gems</small></span><i class="class-status">🔒</i>
+        </button>
+        <button class="class-card locked" data-class="speedster" data-price="5">
+          <span class="class-glyph speedster-glyph">»</span><span class="class-card-copy"><strong>Speedster</strong><small>Speed kit · fast feet, light hits</small><em>Special · Charge</em><span>Runs 1.4× faster, deals less damage, and charges through enemies.</span><small class="unlock-note">Unlock for 5 gems</small></span><i class="class-status">🔒</i>
+        </button>
+      </div>
+      <div class="level-panel"><div><span id="selectedClassLevel">LEVEL 1</span><small>CLASS POWER</small></div><button id="levelUpButton">Level up · 3 gems</button></div>
+      <button class="primary-button class-confirm" id="classConfirm">Use Fighter <span>→</span></button>
+    </section>
+
+    <section class="screen game-screen" id="gameScreen" aria-label="Dungeon game" hidden>
+      <header class="game-header">
+        <div class="run-label"><span class="live-dot"></span><span id="floorLabel">FLOOR 01</span></div>
+        <div class="header-center"><span id="timer">00:00</span><span class="timer-label" id="classHud">FIGHTER · RUN TIME</span></div>
+        <button class="icon-button" id="pauseButton" aria-label="Pause game">Ⅱ</button>
+      </header>
+      <div class="stats-row">
+        <div class="stat-chip health-chip"><span class="stat-icon">♥</span><div><span class="stat-title">VITALITY</span><div class="health-readout"><strong id="healthValue">100</strong><small>/ 100</small></div><div class="health-track"><span id="healthBar"></span></div></div></div>
+        <div class="stat-chip"><span class="stat-icon key-icon">⌑</span><div><span class="stat-title">KEYS</span><strong id="keyCount">0</strong></div></div>
+        <div class="stat-chip"><span class="stat-icon">✦</span><div><span class="stat-title">GOLD</span><strong id="goldCount">0</strong></div></div>
+        <div class="stat-chip"><span class="stat-icon gem-icon">◆</span><div><span class="stat-title">GEMS</span><strong id="runGemCount">0</strong></div></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas"></canvas>
+        <div class="floor-toast" id="floorToast">FLOOR 01 · THE OUTER VAULT</div>
+        <div class="boss-toast" id="bossToast">THE WARDEN AWAKENS</div>
+      </div>
+      <div class="game-controls">
+        <div class="joystick" id="joystick" aria-label="Movement joystick"><div class="joystick-ring"><div class="joystick-knob" id="joystickKnob"></div></div><span>MOVE</span></div>
+        <div class="necro-abilities" id="necroAbilities" hidden>
+          <button class="potion-button damage-potion" id="damagePotion"><span>◆</span><small>DAMAGE</small></button>
+          <button class="potion-button heal-potion" id="healingPotion"><span>♥</span><small>HEAL</small></button>
+          <button class="potion-button speed-potion" id="speedPotion"><span>»</span><small>SPEED</small></button>
+        </div>
+        <button class="attack-button" id="attackButton" aria-label="Attack"><span>⚔</span><small>ATTACK</small></button>
+        <button class="special-button" id="specialButton" aria-label="Use special move"><span>✦</span><small id="specialLabel">RAGE</small></button>
+      </div>
+      <p class="control-hint" id="controlHint">Find the warden. Keep moving.</p>
+    </section>
+
+    <section class="screen end-screen" id="endScreen" hidden>
+      <div class="end-icon" id="endIcon">✦</div>
+      <p class="eyebrow" id="endEyebrow">RUN COMPLETE</p>
+      <h2 id="endTitle">The vault is yours.</h2>
+      <p class="end-copy" id="endCopy">You made it farther than most.</p>
+      <div class="run-highlight" id="runHighlight">HIGHLIGHT · —</div>
+      <div class="run-summary">
+        <div><span>TIME</span><strong id="summaryTime">00:00</strong></div>
+        <div><span>FLOORS</span><strong id="summaryFloors">1</strong></div>
+        <div><span>GOLD</span><strong id="summaryGold">0</strong></div>
+        <div><span>DEFEATED</span><strong id="summaryKills">0</strong></div>
+      </div>
+      <p class="personal-best" id="personalBest">Personal best: —</p>
+      <button class="primary-button" id="againButton">Run it again <span aria-hidden="true">↗</span></button>
+      <button class="text-button" id="homeButton">Back to home</button>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
